@@ -5,7 +5,7 @@ description: |
   Trigger this skill whenever the user wants to:
   - Start or resume a project: "continue [project]", "open [project]", "let's work on [X]", "pick up where we left off"
   - Start or deepen a learning topic: "let's study [X]", "continue learning [X]", "go deeper on [X]"
-  - Archive session results: "archive this", "sync to Notion", "save progress", "wrap up", "end session"
+  - Archive session results: "archive this", "sync to Notion", "save progress", "wrap up", "end session", "quick save", "just update status"
   - Set up the system for the first time: "set up Notion session", "initialize", "first time setup"
   - Paste a Notion page URL at the start of a conversation
   Any time the conversation involves loading context FROM Notion or saving results TO Notion, trigger this skill immediately.
@@ -38,13 +38,22 @@ Setup date: <date>
 
 At the start of every session, before doing anything else:
 
+**Primary method — URL (reliable):**
+If the user pastes a Notion URL that looks like a config page, or if you have a config URL
+from a previous exchange in this conversation, use it directly with `notion-fetch`.
+
+**Fallback — name search:**
 ```
 Search Notion for a page titled "Claude Session Config"
-→ Found: read it, extract Project DB URL and Knowledge DB URL, proceed
+→ Exactly one result: use it
+→ Multiple results: list them with parent page paths, ask user to pick
 → Not found: run First-Time Setup (see below)
 ```
 
-If the user provides a direct page URL, skip the config lookup and use that URL directly.
+After fetching the config page, extract `Project DB URL` and `Knowledge DB URL` and proceed.
+
+> **Recommendation to user (say this once per setup):** Bookmark or pin your Config page URL.
+> Starting sessions by pasting the URL is faster and more reliable than name search.
 
 ---
 
@@ -76,16 +85,19 @@ Run this when no config page exists. Tell the user:
 5. **Confirm with user**
    ```
    ✅ Setup complete!
-   
+
    Created:
    - 🧠 Claude × Notion (hub page)
    - Projects database
    - Knowledge database
    - ⚙️ Claude Session Config (anchor page)
-   
+
    Hub: <url>
    Config: <url>
-   
+
+   💡 Save your Config URL: <config url>
+      Paste it at the start of future sessions to skip the search step.
+
    What would you like to work on first?
    ```
 
@@ -106,6 +118,7 @@ After locating config, classify the user's request:
 |--------|---------|--------|
 | **Open session** | "continue X", "open X", "let's work on X", pastes URL | Load state → summarize → confirm → execute |
 | **Archive** | "archive", "sync", "save", "wrap up", "done for now" | Collect session summary → write back to Notion |
+| **Quick archive** | "quick save", "快速归档", "just update status", "mark progress" | Update DB fields only — skip page content edits |
 | **New entry** | "new project: X", "start learning X", "I want to study X" | Create page → load → begin |
 | **Browse** | "what projects do I have?", "show my knowledge base" | Query DBs → display summary |
 | **Ambiguous** | unclear | Ask one question: "Do you want to continue a project, study a topic, or archive this conversation?" |
@@ -212,6 +225,50 @@ Also update the Knowledge DB entry fields:
 ✅ Archived to Notion
 Updated: [list of fields actually changed]
 Next time, continue from: [Next Steps item 1 / Next Direction]
+[page url]
+```
+
+Then immediately output a **next session opening draft** — what Claude would say at the
+start of the next session after reading this archived state:
+
+```
+--- Next session preview ---
+📍 [Project Name / 📖 Topic]
+Done: [what was completed this session]
+Now: [what's next]
+Next: [item after that]
+Blockers: [any known blockers]
+Ready to go — confirm and we'll start.
+---
+```
+
+This lets the user verify the archive captured the right state. If the preview looks wrong,
+they can correct it before ending the conversation.
+
+---
+
+## Flow 2b: Quick Archive (DB Fields Only)
+
+Use when the session was short, nothing major was completed, or the user just wants to
+update status without a full write-back. Faster and lower-friction than Flow 2.
+
+Only update the **database entry properties** — do not modify page content.
+
+**For projects:**
+- `Current Task` → what's being worked on right now
+- `Next Session Goal` → where to pick up next time
+
+**For knowledge:**
+- `Depth Level` → if it changed
+- `Open Questions` → top unanswered question
+- `Next Direction` → next angle to explore
+
+### Quick archive confirmation:
+
+```
+⚡ Quick save done
+Updated DB fields: [list of fields changed]
+Page content unchanged — use "archive" for a full session write-back.
 [page url]
 ```
 

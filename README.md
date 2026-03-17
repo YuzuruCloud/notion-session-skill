@@ -30,7 +30,7 @@ Close conversation safely — state is preserved
 
 ### 1. Install the skill
 
-Download `notion-session.skill` from [Releases](../../releases) and upload it in:
+Download `notion-session-skill.zip` from [Releases](../../releases), extract it, and upload the `.skill` file in:
 Claude.ai → Settings → Skills → Upload skill
 
 ### 2. Connect Notion
@@ -96,13 +96,13 @@ A Claude skill must be a **single self-contained file**. Because `SKILL.md` refe
 ```bash
 chmod +x build.sh
 ./build.sh
-# → notion-session.skill
+# → notion-session-skill.zip
 ```
 
 Optional — specify a custom output path:
 
 ```bash
-./build.sh dist/notion-session.skill
+./build.sh dist/notion-session-skill.zip
 ```
 
 ### What the build does
@@ -110,7 +110,7 @@ Optional — specify a custom output path:
 ```
 SKILL.md  +  references/templates.md  +  references/workflows.md
                             ↓
-                   notion-session.skill   (single merged file)
+                   notion-session-skill.zip   (single merged file)
 ```
 
 The output keeps the frontmatter from `SKILL.md` at the top (required by Claude for skill
@@ -118,9 +118,9 @@ name and trigger detection), then appends the reference sections separated by `-
 
 ### Upload
 
-1. Run `./build.sh` → get `notion-session.skill`
+1. Run `./build.sh` → get `notion-session-skill.zip`
 2. In Claude.ai: **Settings → Skills → Upload skill**
-3. Select `notion-session.skill`
+3. Select `notion-session-skill.zip`
 
 For releases, attach the built `.skill` file as a release asset so users can download it
 directly without needing to clone the repo or run the build.
@@ -136,14 +136,14 @@ The built `.skill` file is a plain Markdown file — just copy it there.
 
 ```bash
 ./build.sh --install
-# Built: notion-session.skill (N lines)
-# Installed: ~/.claude/skills/notion-session.md
+# Built: notion-session-skill.zip (N lines)
+# Installed: ~/.claude/skills/notion-session-skill.md
 ```
 
 ### Or install manually
 
 ```bash
-cp notion-session.skill ~/.claude/skills/notion-session.md
+unzip -p notion-session-skill.zip notion-session-skill.skill > ~/.claude/skills/notion-session-skill.md
 ```
 
 Once installed, the skill is available in every Claude Code session automatically — the same
@@ -159,7 +159,7 @@ trigger phrases apply (`continue [project]`, `archive`, etc.).
 ```
 notion-session/
 ├── SKILL.md                  ← Core skill logic (skill frontmatter lives here)
-├── build.sh                  ← Bundles everything into notion-session.skill
+├── build.sh                  ← Bundles everything into notion-session-skill.zip
 └── references/
     ├── templates.md          ← Page templates (project, knowledge, hub, config)
     └── workflows.md          ← Detailed flows for edge cases

@@ -30,7 +30,7 @@ Claude 读取你的 Notion 页面（项目状态或知识页面）
 
 ### 1. 安装技能
 
-从 [Releases](../../releases) 下载 `notion-session.skill`，然后在以下位置上传：
+从 [Releases](../../releases) 下载 `notion-session-skill.zip`，解压后将 `.skill` 文件上传至：
 Claude.ai → 设置 → 技能 → 上传技能
 
 ### 2. 连接 Notion
@@ -96,13 +96,13 @@ Claude 技能必须是**单个自包含文件**。由于 `SKILL.md` 引用了 `r
 ```bash
 chmod +x build.sh
 ./build.sh
-# → notion-session.skill
+# → notion-session-skill.zip
 ```
 
 可选——指定自定义输出路径：
 
 ```bash
-./build.sh dist/notion-session.skill
+./build.sh dist/notion-session-skill.zip
 ```
 
 ### 构建过程
@@ -110,7 +110,7 @@ chmod +x build.sh
 ```
 SKILL.md  +  references/templates.md  +  references/workflows.md
                             ↓
-                   notion-session.skill   （单个合并文件）
+                   notion-session-skill.zip   （单个合并文件）
 ```
 
 输出文件保留 `SKILL.md` 顶部的 frontmatter（Claude 用它识别技能名称和触发条件），
@@ -118,9 +118,9 @@ SKILL.md  +  references/templates.md  +  references/workflows.md
 
 ### 上传
 
-1. 运行 `./build.sh` → 得到 `notion-session.skill`
+1. 运行 `./build.sh` → 得到 `notion-session-skill.zip`
 2. 在 Claude.ai：**设置 → 技能 → 上传技能**
-3. 选择 `notion-session.skill`
+3. 选择 `notion-session-skill.zip`
 
 发布 Release 时，将构建好的 `.skill` 文件作为附件上传，用户无需克隆仓库或运行构建步骤。
 
@@ -135,14 +135,14 @@ Claude Code 从 `~/.claude/skills/`（全局）或 `.claude/skills/`（项目级
 
 ```bash
 ./build.sh --install
-# Built: notion-session.skill (N lines)
-# Installed: ~/.claude/skills/notion-session.md
+# Built: notion-session-skill.zip (N lines)
+# Installed: ~/.claude/skills/notion-session-skill.md
 ```
 
 ### 或手动安装
 
 ```bash
-cp notion-session.skill ~/.claude/skills/notion-session.md
+unzip -p notion-session-skill.zip notion-session-skill.skill > ~/.claude/skills/notion-session-skill.md
 ```
 
 安装后，技能在每次 Claude Code 会话中自动生效，触发短语与网页版相同（`continue [项目]`、`archive` 等）。
@@ -157,7 +157,7 @@ cp notion-session.skill ~/.claude/skills/notion-session.md
 ```
 notion-session/
 ├── SKILL.md                  ← 核心技能逻辑（frontmatter 在此定义）
-├── build.sh                  ← 将所有文件打包成 notion-session.skill
+├── build.sh                  ← 将所有文件打包成 notion-session-skill.zip
 └── references/
     ├── templates.md          ← 页面模板（项目、知识、中心、配置）
     └── workflows.md          ← 边缘情况的详细流程
