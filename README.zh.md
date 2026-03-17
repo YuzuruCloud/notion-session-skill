@@ -126,6 +126,32 @@ SKILL.md  +  references/templates.md  +  references/workflows.md
 
 ---
 
+## 在 Claude Code CLI 中使用
+
+Claude Code 从 `~/.claude/skills/`（全局）或 `.claude/skills/`（项目级）加载技能。
+构建好的 `.skill` 文件本质上是一个 Markdown 文件，直接复制到该目录即可。
+
+### 一步构建并安装
+
+```bash
+./build.sh --install
+# Built: notion-session.skill (N lines)
+# Installed: ~/.claude/skills/notion-session.md
+```
+
+### 或手动安装
+
+```bash
+cp notion-session.skill ~/.claude/skills/notion-session.md
+```
+
+安装后，技能在每次 Claude Code 会话中自动生效，触发短语与网页版相同（`continue [项目]`、`archive` 等）。
+
+> **注意**：Notion MCP 也需要在 Claude Code 中配置。在 MCP 设置文件中添加
+> （`~/.claude/mcp.json` 或项目级 `.claude/mcp.json`）。
+
+---
+
 ## 技能结构
 
 ```
@@ -180,7 +206,7 @@ notion-session/
 
 ## 要求
 
-- 支持技能的 Claude.ai
+- 支持技能的 Claude.ai，**或** Claude Code CLI（将技能安装到 `~/.claude/skills/`）
 - 已连接 Claude 的 Notion MCP
 - 一个 Notion 账号（免费版即可）
 

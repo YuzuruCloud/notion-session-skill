@@ -127,6 +127,33 @@ directly without needing to clone the repo or run the build.
 
 ---
 
+## Using in Claude Code CLI
+
+Claude Code loads skills from `~/.claude/skills/` (global) or `.claude/skills/` (project-level).
+The built `.skill` file is a plain Markdown file — just copy it there.
+
+### Build and install in one step
+
+```bash
+./build.sh --install
+# Built: notion-session.skill (N lines)
+# Installed: ~/.claude/skills/notion-session.md
+```
+
+### Or install manually
+
+```bash
+cp notion-session.skill ~/.claude/skills/notion-session.md
+```
+
+Once installed, the skill is available in every Claude Code session automatically — the same
+trigger phrases apply (`continue [project]`, `archive`, etc.).
+
+> **Note:** Notion MCP must also be connected in Claude Code. Configure it in your MCP settings
+> (`~/.claude/mcp.json` or project-level `.claude/mcp.json`).
+
+---
+
 ## Skill structure
 
 ```
@@ -181,7 +208,7 @@ A single conversation rarely jumps more than one level. That's intentional — g
 
 ## Requirements
 
-- Claude.ai with Skills support
+- Claude.ai with Skills support, **or** Claude Code CLI (with skill installed to `~/.claude/skills/`)
 - Notion MCP connected to Claude
 - A Notion account (free tier works)
 
