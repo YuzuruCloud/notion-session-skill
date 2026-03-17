@@ -86,11 +86,52 @@ Claude 将询问你的数据库 URL，并只创建配置页面——不会创建
 
 ---
 
+## 打包成 skill 文件
+
+Claude 技能必须是**单个自包含文件**。由于 `SKILL.md` 引用了 `references/` 下的文件，
+需要先将它们合并打包。
+
+### 构建
+
+```bash
+chmod +x build.sh
+./build.sh
+# → notion-session.skill
+```
+
+可选——指定自定义输出路径：
+
+```bash
+./build.sh dist/notion-session.skill
+```
+
+### 构建过程
+
+```
+SKILL.md  +  references/templates.md  +  references/workflows.md
+                            ↓
+                   notion-session.skill   （单个合并文件）
+```
+
+输出文件保留 `SKILL.md` 顶部的 frontmatter（Claude 用它识别技能名称和触发条件），
+然后以 `---` 分隔符追加各参考文件内容。
+
+### 上传
+
+1. 运行 `./build.sh` → 得到 `notion-session.skill`
+2. 在 Claude.ai：**设置 → 技能 → 上传技能**
+3. 选择 `notion-session.skill`
+
+发布 Release 时，将构建好的 `.skill` 文件作为附件上传，用户无需克隆仓库或运行构建步骤。
+
+---
+
 ## 技能结构
 
 ```
 notion-session/
-├── SKILL.md                  ← 核心技能逻辑
+├── SKILL.md                  ← 核心技能逻辑（frontmatter 在此定义）
+├── build.sh                  ← 将所有文件打包成 notion-session.skill
 └── references/
     ├── templates.md          ← 页面模板（项目、知识、中心、配置）
     └── workflows.md          ← 边缘情况的详细流程

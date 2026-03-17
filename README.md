@@ -86,11 +86,53 @@ Claude will ask for your database URLs and create only the config page — no ne
 
 ---
 
+## Packaging as a skill file
+
+A Claude skill must be a **single self-contained file**. Because `SKILL.md` references
+`references/templates.md` and `references/workflows.md`, you need to bundle them first.
+
+### Build
+
+```bash
+chmod +x build.sh
+./build.sh
+# → notion-session.skill
+```
+
+Optional — specify a custom output path:
+
+```bash
+./build.sh dist/notion-session.skill
+```
+
+### What the build does
+
+```
+SKILL.md  +  references/templates.md  +  references/workflows.md
+                            ↓
+                   notion-session.skill   (single merged file)
+```
+
+The output keeps the frontmatter from `SKILL.md` at the top (required by Claude for skill
+name and trigger detection), then appends the reference sections separated by `---` dividers.
+
+### Upload
+
+1. Run `./build.sh` → get `notion-session.skill`
+2. In Claude.ai: **Settings → Skills → Upload skill**
+3. Select `notion-session.skill`
+
+For releases, attach the built `.skill` file as a release asset so users can download it
+directly without needing to clone the repo or run the build.
+
+---
+
 ## Skill structure
 
 ```
 notion-session/
-├── SKILL.md                  ← Core skill logic
+├── SKILL.md                  ← Core skill logic (skill frontmatter lives here)
+├── build.sh                  ← Bundles everything into notion-session.skill
 └── references/
     ├── templates.md          ← Page templates (project, knowledge, hub, config)
     └── workflows.md          ← Detailed flows for edge cases
